@@ -2,9 +2,11 @@ package com.onclass.ms_bootcamp.infrastructure.handler;
 
 import com.onclass.ms_bootcamp.application.usecase.DeleteBootcampUseCase;
 import com.onclass.ms_bootcamp.application.usecase.ListBootcampUseCase;
+import com.onclass.ms_bootcamp.application.usecase.ListBootcampsByIdUseCase;
 import com.onclass.ms_bootcamp.application.usecase.RegisterBootcampUseCase;
 import com.onclass.ms_bootcamp.domain.exception.BusinessException;
 import com.onclass.ms_bootcamp.domain.exception.ErrorCode;
+import com.onclass.ms_bootcamp.infrastructure.adapter.rest.dto.GetBootcampsByIdRequestDto;
 import com.onclass.ms_bootcamp.infrastructure.adapter.rest.dto.RegisterBootcampRequestDto;
 import com.onclass.ms_bootcamp.infrastructure.adapter.rest.mapper.BootcampRestMapper;
 import com.onclass.ms_bootcamp.infrastructure.validation.ValidationDto;
@@ -26,6 +28,7 @@ public class BootcampHandler {
     private static final String SORT_DIRECTION_PARAM = "sortDirection";
 
     private final ListBootcampUseCase listBootcampUseCase;
+    private final ListBootcampsByIdUseCase listBootcampsByIdUseCase;
     private final RegisterBootcampUseCase registerBootcampUseCase;
     private final DeleteBootcampUseCase deleteBootcampUseCase;
     private final BootcampRestMapper bootcampRestMapper;
@@ -62,6 +65,17 @@ public class BootcampHandler {
             .flatMap(bootcampResponseDto ->
                 ServerResponse.ok().contentType(MediaType.APPLICATION_JSON)
                     .bodyValue(bootcampResponseDto));
+    }
+
+    public Mono<ServerResponse> getBootcampsById(ServerRequest serverRequest) {
+        return serverRequest.bodyToMono(GetBootcampsByIdRequestDto.class)
+            .flatMapMany(dto ->
+                listBootcampsByIdUseCase.getBootcampsById(dto.getBootcampIds()))
+            .map(bootcampRestMapper::toBootcampWithoutCapabilitiesDto)
+            .collectList()
+            .flatMap(bootcampWithoutCapabilitiesDto ->
+                ServerResponse.ok().bodyValue(bootcampWithoutCapabilitiesDto)
+            );
     }
 
     public Mono<ServerResponse> deleteBootcamp(ServerRequest serverRequest) {

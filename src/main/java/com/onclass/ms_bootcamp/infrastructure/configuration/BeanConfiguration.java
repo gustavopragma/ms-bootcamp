@@ -2,6 +2,7 @@ package com.onclass.ms_bootcamp.infrastructure.configuration;
 
 import com.onclass.ms_bootcamp.application.usecase.DeleteBootcampUseCase;
 import com.onclass.ms_bootcamp.application.usecase.ListBootcampUseCase;
+import com.onclass.ms_bootcamp.application.usecase.ListBootcampsByIdUseCase;
 import com.onclass.ms_bootcamp.application.usecase.RegisterBootcampUseCase;
 import com.onclass.ms_bootcamp.domain.repository.BootcampRepository;
 import com.onclass.ms_bootcamp.domain.repository.CapabilityRepository;
@@ -20,6 +21,15 @@ public class BeanConfiguration {
         return new ListBootcampUseCase(
             bootcampRepository,
             capabilityRepository
+        );
+    }
+
+    @Bean
+    public ListBootcampsByIdUseCase listBootcampsByIdUseCase(
+        BootcampRepository bootcampRepository
+    ) {
+        return new ListBootcampsByIdUseCase(
+            bootcampRepository
         );
     }
 
