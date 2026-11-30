@@ -44,6 +44,16 @@ public class BootcampRestMapper {
         );
     }
 
+    public BootcampWithoutCapabilitiesDto toBootcampWithoutCapabilitiesDto(Bootcamp bootcamp) {
+        return new BootcampWithoutCapabilitiesDto(
+            bootcamp.getId(),
+            bootcamp.getName(),
+            bootcamp.getDescription(),
+            bootcamp.getLaunchDate(),
+            bootcamp.getDuration()
+        );
+    }
+
     public CapabilityResponseDto toCapabilityResponseDto(Capability capability) {
         return new CapabilityResponseDto(
             capability.getId(),

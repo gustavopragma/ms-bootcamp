@@ -1,6 +1,8 @@
 package com.onclass.ms_bootcamp.infrastructure.router;
 
 import com.onclass.ms_bootcamp.infrastructure.adapter.rest.dto.BootcampResponseDto;
+import com.onclass.ms_bootcamp.infrastructure.adapter.rest.dto.BootcampWithoutCapabilitiesDto;
+import com.onclass.ms_bootcamp.infrastructure.adapter.rest.dto.GetBootcampsByIdRequestDto;
 import com.onclass.ms_bootcamp.infrastructure.adapter.rest.dto.RegisterBootcampRequestDto;
 import com.onclass.ms_bootcamp.infrastructure.exceptionHandler.ErrorResponse;
 import com.onclass.ms_bootcamp.infrastructure.handler.BootcampHandler;
@@ -90,12 +92,36 @@ public class BootcampRouter {
                         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
                 }
             )
+        ),
+        @RouterOperation(
+            path = "/api/v1/bootcamps/by-ids",
+            method = RequestMethod.POST,
+            beanClass = BootcampHandler.class,
+            beanMethod = "getBootcampsById",
+            operation = @Operation(
+                operationId = "getBootcampsById",
+                summary = "Get bootcamps by a list of ids",
+                requestBody = @RequestBody(
+                    required = true,
+                    content = @Content(schema = @Schema(implementation = GetBootcampsByIdRequestDto.class))
+                ),
+                responses = {
+                    @ApiResponse(responseCode = "200", description = "List of matching bootcamps",
+                        content = @Content(array = @ArraySchema(schema =
+                        @Schema(implementation = BootcampWithoutCapabilitiesDto.class)))),
+                    @ApiResponse(responseCode = "400", description = "Invalid request body",
+                        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                    @ApiResponse(responseCode = "500", description = "Internal server error",
+                        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+                }
+            )
         )
     })
     public RouterFunction<ServerResponse> bootcampRoutes(BootcampHandler handler) {
         return RouterFunctions
             .route(POST("/api/v1/bootcamps"), handler::registerBootcamp)
             .andRoute(GET("/api/v1/bootcamps"), handler::listBootcamps)
-            .andRoute(DELETE("/api/v1/bootcamps/{bootcampId}"), handler::deleteBootcamp);
+            .andRoute(DELETE("/api/v1/bootcamps/{bootcampId}"), handler::deleteBootcamp)
+            .andRoute(POST("/api/v1/bootcamps/by-ids"), handler::getBootcampsById);
     }
 }

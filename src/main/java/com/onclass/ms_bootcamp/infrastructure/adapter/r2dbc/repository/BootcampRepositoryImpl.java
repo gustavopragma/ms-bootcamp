@@ -9,6 +9,8 @@ import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.List;
+
 @Component
 @RequiredArgsConstructor
 public class BootcampRepositoryImpl implements BootcampRepository {
@@ -46,6 +48,12 @@ public class BootcampRepositoryImpl implements BootcampRepository {
     @Override
     public Mono<Bootcamp> findById(Long id) {
         return mySqlBootcampRepository.findById(id).map(bootcampEntityMapper::toDomain);
+    }
+
+    @Override
+    public Flux<Bootcamp> findAllByIds(List<Long> bootcampIds) {
+        return mySqlBootcampRepository.findAllById(bootcampIds)
+            .map(bootcampEntityMapper::toDomain);
     }
 
     @Override
