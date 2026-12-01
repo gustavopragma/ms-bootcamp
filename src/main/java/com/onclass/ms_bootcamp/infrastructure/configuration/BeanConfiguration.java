@@ -4,6 +4,7 @@ import com.onclass.ms_bootcamp.application.usecase.DeleteBootcampUseCase;
 import com.onclass.ms_bootcamp.application.usecase.ListBootcampUseCase;
 import com.onclass.ms_bootcamp.application.usecase.ListBootcampsByIdUseCase;
 import com.onclass.ms_bootcamp.application.usecase.RegisterBootcampUseCase;
+import com.onclass.ms_bootcamp.domain.repository.BootcampReportNotification;
 import com.onclass.ms_bootcamp.domain.repository.BootcampRepository;
 import com.onclass.ms_bootcamp.domain.repository.CapabilityRepository;
 import org.springframework.boot.autoconfigure.web.WebProperties;
@@ -36,11 +37,13 @@ public class BeanConfiguration {
     @Bean
     public RegisterBootcampUseCase registerBootcampUseCase(
         BootcampRepository bootcampRepository,
-        CapabilityRepository capabilityRepository
+        CapabilityRepository capabilityRepository,
+        BootcampReportNotification bootcampReportNotification
     ) {
         return new RegisterBootcampUseCase(
             bootcampRepository,
-            capabilityRepository
+            capabilityRepository,
+            bootcampReportNotification
         );
     }
 

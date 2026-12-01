@@ -3,6 +3,7 @@ package com.onclass.ms_bootcamp.application.usecase;
 import com.onclass.ms_bootcamp.domain.exception.BusinessException;
 import com.onclass.ms_bootcamp.domain.exception.ErrorCode;
 import com.onclass.ms_bootcamp.domain.model.Bootcamp;
+import com.onclass.ms_bootcamp.domain.repository.BootcampReportNotification;
 import com.onclass.ms_bootcamp.domain.repository.BootcampRepository;
 import com.onclass.ms_bootcamp.domain.repository.CapabilityRepository;
 import reactor.core.publisher.Mono;
@@ -17,10 +18,16 @@ public class RegisterBootcampUseCase {
 
     private final BootcampRepository bootcampRepository;
     private final CapabilityRepository capabilityRepository;
+    private final BootcampReportNotification bootcampReportNotification;
 
-    public RegisterBootcampUseCase(BootcampRepository bootcampRepository, CapabilityRepository capabilityRepository) {
+    public RegisterBootcampUseCase(
+        BootcampRepository bootcampRepository,
+        CapabilityRepository capabilityRepository,
+        BootcampReportNotification bootcampReportNotification
+    ) {
         this.bootcampRepository = bootcampRepository;
         this.capabilityRepository = capabilityRepository;
+        this.bootcampReportNotification = bootcampReportNotification;
     }
 
     public Mono<Bootcamp> register(Bootcamp bootcamp) {
@@ -41,7 +48,7 @@ public class RegisterBootcampUseCase {
 
         return bootcampRepository.existsByName(bootcamp.getName())
             .flatMap(exists -> {
-                if(exists) {
+                if (exists) {
                     return Mono.error(new BusinessException(ErrorCode.BOOTCAMP_ALREADY_EXISTS));
                 }
                 return bootcampRepository.save(bootcamp);
@@ -53,6 +60,9 @@ public class RegisterBootcampUseCase {
                         bootcampRepository.deleteById(savedBootcamp.getId())
                             .then(Mono.error(error))
                     )
+            )
+            .doOnSuccess(savedBootcamp ->
+                bootcampReportNotification.notifyBootcampCreated(savedBootcamp).subscribe()
             );
     }
 }

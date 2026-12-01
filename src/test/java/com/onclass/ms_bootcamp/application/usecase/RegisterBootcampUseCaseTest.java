@@ -3,6 +3,7 @@ package com.onclass.ms_bootcamp.application.usecase;
 import com.onclass.ms_bootcamp.domain.exception.BusinessException;
 import com.onclass.ms_bootcamp.domain.exception.ErrorCode;
 import com.onclass.ms_bootcamp.domain.model.Bootcamp;
+import com.onclass.ms_bootcamp.domain.repository.BootcampReportNotification;
 import com.onclass.ms_bootcamp.domain.repository.BootcampRepository;
 import com.onclass.ms_bootcamp.domain.repository.CapabilityRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,6 +30,9 @@ public class RegisterBootcampUseCaseTest {
     @Mock
     private CapabilityRepository capabilityRepository;
 
+    @Mock
+    private BootcampReportNotification bootcampReportNotification;
+
     @InjectMocks
     private RegisterBootcampUseCase registerBootcampUseCase;
 
@@ -53,6 +57,7 @@ public class RegisterBootcampUseCaseTest {
         when(bootcampRepository.existsByName(validBootcamp.getName())).thenReturn(Mono.just(false));
         when(bootcampRepository.save(validBootcamp)).thenReturn(Mono.just(savedBootcamp));
         when(capabilityRepository.associateCapabilities(10L, List.of(1L, 2L))).thenReturn(Mono.empty());
+        when(bootcampReportNotification.notifyBootcampCreated(savedBootcamp)).thenReturn(Mono.empty());
 
         StepVerifier.create(registerBootcampUseCase.register(validBootcamp))
             .assertNext(result -> {
@@ -70,7 +75,7 @@ public class RegisterBootcampUseCaseTest {
 
         StepVerifier.create(registerBootcampUseCase.register(validBootcamp))
             .expectErrorMatches(ex -> ex instanceof BusinessException &&
-                ((BusinessException) ex).getCode().equals(ErrorCode.INVALID_CAPABILITIES_COUNT.getCode()))
+                ((BusinessException) ex).getErrorCode().equals(ErrorCode.INVALID_CAPABILITIES_COUNT))
             .verify();
     }
 
@@ -80,7 +85,7 @@ public class RegisterBootcampUseCaseTest {
 
         StepVerifier.create(registerBootcampUseCase.register(validBootcamp))
             .expectErrorMatches(ex -> ex instanceof BusinessException &&
-                ((BusinessException) ex).getCode().equals(ErrorCode.INVALID_CAPABILITIES_COUNT.getCode()))
+                ((BusinessException) ex).getErrorCode().equals(ErrorCode.INVALID_CAPABILITIES_COUNT))
             .verify();
 
         verify(bootcampRepository, never()).existsByName(any());
@@ -92,7 +97,7 @@ public class RegisterBootcampUseCaseTest {
 
         StepVerifier.create(registerBootcampUseCase.register(validBootcamp))
             .expectErrorMatches(ex -> ex instanceof BusinessException &&
-                ((BusinessException) ex).getCode().equals(ErrorCode.DUPLICATE_CAPABILITIES.getCode()))
+                ((BusinessException) ex).getErrorCode().equals(ErrorCode.DUPLICATE_CAPABILITIES))
             .verify();
 
         verify(bootcampRepository, never()).existsByName(any());
@@ -104,7 +109,7 @@ public class RegisterBootcampUseCaseTest {
 
         StepVerifier.create(registerBootcampUseCase.register(validBootcamp))
             .expectErrorMatches(ex -> ex instanceof BusinessException &&
-                ((BusinessException) ex).getCode().equals(ErrorCode.BOOTCAMP_ALREADY_EXISTS.getCode()))
+                ((BusinessException) ex).getErrorCode().equals(ErrorCode.BOOTCAMP_ALREADY_EXISTS))
             .verify();
 
         verify(bootcampRepository, never()).save(any());
@@ -124,7 +129,7 @@ public class RegisterBootcampUseCaseTest {
 
         StepVerifier.create(registerBootcampUseCase.register(validBootcamp))
             .expectErrorMatches(ex -> ex instanceof BusinessException &&
-                ((BusinessException) ex).getCode().equals(ErrorCode.CAPABILITY_SERVICE_UNAVAILABLE.getCode()))
+                ((BusinessException) ex).getErrorCode().equals(ErrorCode.CAPABILITY_SERVICE_UNAVAILABLE))
             .verify();
 
         verify(bootcampRepository).deleteById(10L);
