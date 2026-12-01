@@ -46,7 +46,10 @@ public class BootcampRouter {
                     @ApiResponse(responseCode = "201", description = "Bootcamp created",
                         content = @Content(schema = @Schema(implementation = BootcampResponseDto.class))),
                     @ApiResponse(responseCode = "400", description = "Invalid input data or capability count"),
+                    @ApiResponse(responseCode = "409", description = "Conflict error"),
                     @ApiResponse(responseCode = "500", description = "Internal server error",
+                        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                    @ApiResponse(responseCode = "503", description = "Service Unavailable",
                         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
                 }
             )
@@ -69,6 +72,8 @@ public class BootcampRouter {
                     @ApiResponse(responseCode = "200", description = "List of bootcamps",
                         content = @Content(array = @ArraySchema(schema = @Schema(implementation = BootcampResponseDto.class)))),
                     @ApiResponse(responseCode = "500", description = "Internal server error",
+                        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                    @ApiResponse(responseCode = "503", description = "Service Unavailable",
                         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
                 }
             )
@@ -89,6 +94,8 @@ public class BootcampRouter {
                     @ApiResponse(responseCode = "400", description = "Bootcamp not found",
                         content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
                     @ApiResponse(responseCode = "500", description = "Internal server error",
+                        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                    @ApiResponse(responseCode = "503", description = "Service Unavailable",
                         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
                 }
             )

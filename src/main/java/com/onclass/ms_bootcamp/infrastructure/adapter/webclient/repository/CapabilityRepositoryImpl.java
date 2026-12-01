@@ -26,14 +26,14 @@ public class CapabilityRepositoryImpl implements CapabilityRepository {
     private static final String GET_CAPABILITIES_PATH = "/api/v1/capabilities/by-bootcamp/{bootcampId}";
     private static final String DELETE_CAPABILITIES = "/api/v1/capabilities/by-bootcamp/{bootcampId}";
 
-    private final WebClient webClient;
+    private final WebClient capabilityWebClient;
     private final CapabilityClientDtoMapper capabilityClientDtoMapper;
 
     @Override
     public Mono<Void> associateCapabilities(Long bootcampId, List<Long> capabilityIds) {
         AssociateCapabilitiesRequestDto request = new AssociateCapabilitiesRequestDto(bootcampId, capabilityIds);
 
-        return webClient.post()
+        return capabilityWebClient.post()
             .uri(ASSOCIATE_CAPABILITY_PATH)
             .bodyValue(request)
             .retrieve()
@@ -51,7 +51,7 @@ public class CapabilityRepositoryImpl implements CapabilityRepository {
 
     @Override
     public Flux<Capability> findCapabilitiesByBootcampId(Long bootcampId) {
-        return webClient.get()
+        return capabilityWebClient.get()
             .uri(GET_CAPABILITIES_PATH, bootcampId)
             .retrieve()
             .onStatus(HttpStatusCode::is4xxClientError, clientResponse ->
@@ -69,7 +69,7 @@ public class CapabilityRepositoryImpl implements CapabilityRepository {
 
     @Override
     public Mono<Void> deleteCapabilitiesByBootcampId(Long bootcampId) {
-        return webClient.delete()
+        return capabilityWebClient.delete()
             .uri(DELETE_CAPABILITIES, bootcampId)
             .retrieve()
             .onStatus(HttpStatusCode::is4xxClientError, clientResponse ->

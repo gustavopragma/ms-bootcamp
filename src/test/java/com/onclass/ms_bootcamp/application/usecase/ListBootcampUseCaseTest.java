@@ -107,12 +107,12 @@ public class ListBootcampUseCaseTest {
     void exceptionWhenParamsAreIncorrect() {
         StepVerifier.create(listBootcampUseCase.getBootcamps(-1, 10, "name", "ASC"))
             .expectErrorMatches(ex -> ex instanceof BusinessException &&
-                ((BusinessException) ex).getCode().equals(ErrorCode.INVALID_PAGINATION_PARAMS.getCode()))
+                ((BusinessException) ex).getErrorCode().equals(ErrorCode.INVALID_PAGINATION_PARAMS))
             .verify();
 
         StepVerifier.create(listBootcampUseCase.getBootcamps(0, 0, "name", "ASC"))
             .expectErrorMatches(ex -> ex instanceof BusinessException &&
-                ((BusinessException) ex).getCode().equals(ErrorCode.INVALID_PAGINATION_PARAMS.getCode()))
+                ((BusinessException) ex).getErrorCode().equals(ErrorCode.INVALID_PAGINATION_PARAMS))
             .verify();
 
         verify(bootcampRepository, never()).findAll();
@@ -122,12 +122,12 @@ public class ListBootcampUseCaseTest {
     void exceptionWhenSortAreIncorrect() {
         StepVerifier.create(listBootcampUseCase.getBootcamps(0, 10, "invalidField", "ASC"))
             .expectErrorMatches(ex -> ex instanceof BusinessException &&
-                ((BusinessException) ex).getCode().equals(ErrorCode.INVALID_SORT_PARAMS.getCode()))
+                ((BusinessException) ex).getErrorCode().equals(ErrorCode.INVALID_SORT_PARAMS))
             .verify();
 
         StepVerifier.create(listBootcampUseCase.getBootcamps(0, 10, "name", "random"))
             .expectErrorMatches(ex -> ex instanceof BusinessException &&
-                ((BusinessException) ex).getCode().equals(ErrorCode.INVALID_SORT_PARAMS.getCode()))
+                ((BusinessException) ex).getErrorCode().equals(ErrorCode.INVALID_SORT_PARAMS))
             .verify();
 
         verify(bootcampRepository, never()).findAll();
@@ -141,7 +141,7 @@ public class ListBootcampUseCaseTest {
 
         StepVerifier.create(listBootcampUseCase.getBootcamps(0, 10, "name", "asc"))
             .expectErrorMatches(ex -> ex instanceof BusinessException &&
-                ((BusinessException) ex).getCode().equals(ErrorCode.CAPABILITY_SERVICE_UNAVAILABLE.getCode()))
+                ((BusinessException) ex).getErrorCode().equals(ErrorCode.CAPABILITY_SERVICE_UNAVAILABLE))
             .verify();
     }
 }

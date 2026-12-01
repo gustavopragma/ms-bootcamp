@@ -14,3 +14,5 @@ spring:
 external:
   ms-capability:
     base-url: http://localhost:8082
+  ms-report:
+    base-url: http://localhost:8085

@@ -68,7 +68,7 @@ public class DeleteBootcampUseCaseTest {
 
         StepVerifier.create(deleteBootcampUseCase.deleteBootcamp(bootcampId))
             .expectErrorMatches(ex -> ex instanceof BusinessException &&
-                ((BusinessException) ex).getCode().equals(ErrorCode.BOOTCAMP_NOT_FOUND.getCode()))
+                ((BusinessException) ex).getErrorCode().equals(ErrorCode.BOOTCAMP_NOT_FOUND))
             .verify();
 
         verify(bootcampRepository, never()).deleteById(anyLong());
@@ -79,7 +79,7 @@ public class DeleteBootcampUseCaseTest {
     void errorWhenIdIsNull() {
         StepVerifier.create(deleteBootcampUseCase.deleteBootcamp(null))
             .expectErrorMatches(ex -> ex instanceof BusinessException &&
-                ((BusinessException) ex).getCode().equals(ErrorCode.BOOTCAMP_NOT_FOUND.getCode()))
+                ((BusinessException) ex).getErrorCode().equals(ErrorCode.BOOTCAMP_NOT_FOUND))
             .verify();
 
         verify(bootcampRepository, never()).findById(anyLong());
@@ -97,7 +97,7 @@ public class DeleteBootcampUseCaseTest {
 
         StepVerifier.create(deleteBootcampUseCase.deleteBootcamp(bootcampId))
             .expectErrorMatches(ex -> ex instanceof BusinessException &&
-                ((BusinessException) ex).getCode().equals(ErrorCode.CAPABILITY_SERVICE_UNAVAILABLE.getCode()))
+                ((BusinessException) ex).getErrorCode().equals(ErrorCode.CAPABILITY_SERVICE_UNAVAILABLE))
             .verify();
 
         verify(bootcampRepository).deleteById(bootcampId);
